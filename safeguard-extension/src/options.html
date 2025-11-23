@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SafeGuard AI Settings</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .setting {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        select,
+        input {
+            padding: 8px;
+            width: 100%;
+        }
+
+        button {
+            background: #0071e3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>SafeGuard Settings</h1>
+    <div class="setting">
+        <label>Sensitivity Level</label>
+        <select id="sensitivity">
+            <option value="high">High (Strict)</option>
+            <option value="medium" selected>Medium (Balanced)</option>
+            <option value="low">Low (Permissive)</option>
+        </select>
+    </div>
+    <div class="setting">
+        <label>Blur Amount</label>
+        <input type="range" min="5" max="50" value="20" id="blur">
+    </div>
+    <button id="save">Save Settings</button>
+    <script>
+        document.getElementById('save').addEventListener('click', () => {
+            alert('Settings saved! (This is a demo)');
+        });
+    </script>
+</body>
+
+</html>

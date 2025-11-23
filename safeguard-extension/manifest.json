@@ -1,0 +1,49 @@
+{
+    "manifest_version": 3,
+    "name": "SafeGuard AI",
+    "version": "1.0.0",
+    "description": "Privacy-first, Edge-AI content blocker.",
+    "permissions": [
+        "activeTab",
+        "scripting",
+        "storage",
+        "tabs",
+        "offscreen"
+    ],
+    "action": {
+        "default_popup": "index.html"
+    },
+    "background": {
+        "service_worker": "src/background/index.js",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "src/content/index.js"
+            ],
+            "run_at": "document_start"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "assets/*",
+                "src/blocked.html"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
+    ],
+    "options_ui": {
+        "page": "src/options.html",
+        "open_in_tab": true
+    },
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://nsfwjs.com https://*.githubusercontent.com https://tfhub.dev;"
+    }
+}

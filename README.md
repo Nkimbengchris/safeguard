@@ -33,7 +33,7 @@ The project follows a **"Serverless Edge"** architecture:
 ### Directory Structure
 
 ```
-safeguard_ai/
+safeguard/
 ├── safeguard-extension/    # The Core Application
 │   ├── src/background/     # Service Workers (Orchestration)
 │   ├── src/content/        # DOM Manipulation (The Shield)
@@ -57,13 +57,13 @@ safeguard_ai/
 1. Clone the repository:
 
     ```bash
-    git clone https://github.com/YOUR_USERNAME/safeguard_ai.git
+    git clone https://github.com/Nkimbengchris/safeguard.git
     ```
 
 2. Install dependencies:
 
     ```bash
-    cd safeguard_ai/safeguard-extension
+    cd safeguard/safeguard-extension
     npm install
     ```
 
@@ -90,7 +90,7 @@ safeguard_ai/
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
+Contributions are welcome!
 
 ## 📄 License
 

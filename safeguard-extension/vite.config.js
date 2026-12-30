@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { crx } from '@crxjs/vite-plugin'
-import manifest from './manifest.json'
+import manifest from './manifest.json' with { type: 'json' }
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -10,7 +10,7 @@ export default defineConfig({
         crx({ manifest }),
     ],
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             input: {
                 offscreen: 'src/offscreen/offscreen.html',
                 blocked: 'src/blocked.html',

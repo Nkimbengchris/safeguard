@@ -1,5 +1,7 @@
 # SafeGuard · Local image classification in Chrome
 
+[![Run checks](https://github.com/Nkimbengchris/safeguard/actions/workflows/extension.yml/badge.svg)](https://github.com/Nkimbengchris/safeguard/actions/workflows/extension.yml)
+
 **What happens when a page loads 20 images at once?** A shared image element can pair a model result with the wrong request. SafeGuard uses a separate image for every decode and queues inference through a single model instance.
 
 [Queue](safeguard-extension/src/offscreen/queue.js) · [Tests](safeguard-extension/tests/queue.test.js) · [Browser permissions](safeguard-extension/manifest.json)

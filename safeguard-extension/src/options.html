@@ -1,68 +1,12 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-    <title>SafeGuard AI Settings</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            padding: 40px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
-
-        .setting {
-            margin: 20px 0;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        select,
-        input {
-            padding: 8px;
-            width: 100%;
-        }
-
-        button {
-            background: #0071e3;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-
-<body>
-    <h1>SafeGuard Settings</h1>
-    <div class="setting">
-        <label>Sensitivity Level</label>
-        <select id="sensitivity">
-            <option value="high">High (Strict)</option>
-            <option value="medium" selected>Medium (Balanced)</option>
-            <option value="low">Low (Permissive)</option>
-        </select>
-    </div>
-    <div class="setting">
-        <label>Blur Amount</label>
-        <input type="range" min="5" max="50" value="20" id="blur">
-    </div>
-    <button id="save">Save Settings</button>
-    <script>
-        document.getElementById('save').addEventListener('click', () => {
-            alert('Settings saved! (This is a demo)');
-        });
-    </script>
-</body>
-
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>SafeGuard | Privacy and storage</title>
+<style>body{font:17px/1.6 system-ui;max-width:38em;margin:8vh auto;padding:20px}button{padding:10px 18px;border:0;border-radius:8px;background:#124b91;color:white;font:inherit}</style>
+<h1>Privacy and storage</h1>
+<p>SafeGuard keeps up to 100 recent flags in this browser, including the site name, category and time. It can request an image again from its original host to classify it locally.</p>
+<p>Images may appear before analysis or remain visible when classification fails. The model can make mistakes.</p>
+<button id="clear">Clear local history</button>
+<p role="status" id="status"></p>
+<script type="module" src="./options.js"></script>
 </html>

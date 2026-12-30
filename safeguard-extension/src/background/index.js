@@ -1,42 +1,31 @@
-console.log('SafeGuard AI: Background Service Worker Active');
-
-// Create Offscreen Document
-async function createOffscreen() {
+let creating;
+async function ensureOffscreen() {
     if (await chrome.offscreen.hasDocument()) return;
-    await chrome.offscreen.createDocument({
+    creating ??= chrome.offscreen.createDocument({
         url: 'src/offscreen/offscreen.html',
         reasons: ['BLOBS'],
-        justification: 'Run TensorFlow.js for image classification',
-    });
+        justification: 'Decode images for local TensorFlow.js inference',
+    }).finally(() => { creating = undefined; });
+    return creating;
 }
 
-chrome.runtime.onInstalled.addListener(createOffscreen);
-chrome.runtime.onStartup.addListener(createOffscreen);
-
-// Message Routing
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+let writes = Promise.resolve();
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== chrome.runtime.id || !sender.tab) return;
     if (message.type === 'ANALYZE_IMAGE') {
-        // Forward to Offscreen
-        chrome.runtime.sendMessage({
-            type: 'CLASSIFY_IMAGE',
-            payload: message.payload
-        }, (response) => {
-            sendResponse(response);
-        });
+        ensureOffscreen()
+            .then(() => chrome.runtime.sendMessage({ type: 'CLASSIFY_IMAGE', payload: message.payload }))
+            .then(result => respond(result), () => respond({ error: 'Worker unavailable' }));
         return true;
     }
-
     if (message.type === 'LOG_THREAT') {
-        // Save to Local Storage (Zero-Cost Database)
-        chrome.storage.local.get(['threatLogs'], (result) => {
-            const logs = result.threatLogs || [];
-            logs.push(message.payload);
-            // Limit to last 100 logs to save memory
-            if (logs.length > 100) logs.shift();
-
-            chrome.storage.local.set({ threatLogs: logs }, () => {
-                console.log('SafeGuard: Threat Logged', message.payload);
+        // Keep a bounded local history. Never persist image URLs or pixels.
+        writes = writes.then(async () => {
+            const { threatLogs = [] } = await chrome.storage.local.get('threatLogs');
+            const { domain, timestamp, category } = message.payload;
+            await chrome.storage.local.set({
+                threatLogs: [...threatLogs.slice(-99), { domain, timestamp, category }],
             });
-        });
+        }).catch(() => console.warn('Could not update local history'));
     }
 });

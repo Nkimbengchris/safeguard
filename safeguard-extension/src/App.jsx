@@ -24,14 +24,14 @@ function App() {
             <header>
                 <h1>SafeGuard AI</h1>
                 <div className="status-badge">
-                    <span className="dot"></span> Active
+                    <span className="dot"></span> Local log
                 </div>
             </header>
 
             <div className="card">
-                <h2>Threats Blocked</h2>
+                <h2>Recent flags</h2>
                 <div className="big-number">{stats.total}</div>
-                <p className="subtitle">Last threat: {stats.lastSite}</p>
+                <p className="subtitle">Last site: {stats.lastSite}</p>
             </div>
 
             <div className="logs-section">
@@ -43,12 +43,12 @@ function App() {
                             <span className="log-time">{new Date(log.timestamp).toLocaleTimeString()}</span>
                         </li>
                     ))}
-                    {logs.length === 0 && <li className="empty-state">No threats detected yet.</li>}
+                    {logs.length === 0 && <li className="empty-state">No flags recorded.</li>}
                 </ul>
             </div>
 
             <footer>
-                <button className="btn-secondary" onClick={() => chrome.runtime.openOptionsPage()}>Settings</button>
+                <button className="btn-secondary" onClick={() => chrome.runtime.openOptionsPage()}>Privacy & storage</button>
             </footer>
         </div>
     )

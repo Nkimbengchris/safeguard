@@ -1,103 +1,43 @@
-console.log('SafeGuard AI: Shield Active');
+const scanned = new WeakMap();
+let flagged = 0;
+const blur = 'safeguard-blur';
+const style = document.createElement('style');
+style.textContent = '.safeguard-blur { filter: blur(20px) !important; }';
+(document.head || document.documentElement).appendChild(style);
 
-// Inject CSS safely
-function injectStyles() {
-    if (document.head) {
-        const style = document.createElement('style');
-        style.textContent = `
-      .safeguard-blur {
-        filter: blur(20px) !important;
-        transition: filter 0.5s ease;
-      }
-      .safeguard-processed {
-        /* Marker class */
-      }
-    `;
-        document.head.appendChild(style);
-    } else {
-        // Retry if head is not ready
-        requestAnimationFrame(injectStyles);
-    }
-}
+function scan(img) {
+    if (!(img instanceof HTMLImageElement) || !img.complete) return;
+    const url = img.currentSrc || img.src;
+    if (!url || scanned.get(img) === url) return;
+    scanned.set(img, url);
+    img.classList.remove(blur);
+    if (img.naturalWidth < 50 || img.naturalHeight < 50 || !/^(https?:|data:image\/)/i.test(url)) return;
 
-injectStyles();
-
-// Analyze Image Function
-function analyzeImage(img) {
-    if (img.classList.contains('safeguard-processed')) return;
-
-    // Skip small images (icons, tracking pixels)
-    if (img.width < 50 || img.height < 50) return;
-
-    // 1. Optimistic Blur & Debug Border
-    img.classList.add('safeguard-blur');
-    img.classList.add('safeguard-processed');
-    // DEBUG: Show red border to prove we found the image
-    img.style.border = "2px solid red";
-
-    // 2. Send to Background for AI Analysis
-    chrome.runtime.sendMessage({
-        type: 'ANALYZE_IMAGE',
-        payload: { url: img.src }
-    }, (response) => {
-        if (response && response.predictions) {
-            const topPrediction = response.predictions[0];
-            console.log(`SafeGuard: ${topPrediction.className} (${Math.round(topPrediction.probability * 100)}%) - ${img.src.substring(0, 30)}...`);
-
-            // 3. Decision Logic
-            const isSafe = ['Neutral', 'Drawing'].includes(topPrediction.className);
-
-            if (isSafe) {
-                img.classList.remove('safeguard-blur');
-            } else {
-                // Keep blurred and log threat
-                console.warn('SafeGuard: Blocked Content', topPrediction);
-
-                // Log to Analytics (Local Storage)
-                chrome.runtime.sendMessage({
-                    type: 'LOG_THREAT',
-                    payload: {
-                        domain: window.location.hostname,
-                        timestamp: Date.now(),
-                        category: topPrediction.className
-                    }
-                });
-
-                // Redirect Logic: If page has too many threats, redirect.
-                // We use a global counter (simple implementation)
-                window.safeguardThreatCount = (window.safeguardThreatCount || 0) + 1;
-                if (window.safeguardThreatCount > 3) {
-                    // Redirect to local blocked page
-                    // chrome.runtime.sendMessage({ type: 'REDIRECT_BLOCK' }); // Better to handle in background
-                    alert("SafeGuard AI: Too much sensitive content. Redirecting for safety.");
-                    window.location.href = chrome.runtime.getURL('src/blocked.html');
-                }
-            }
-        } else {
-            // On error, unblur to avoid breaking UX (Fail Open)
-            console.error('SafeGuard: Analysis Failed', response?.error);
-            img.classList.remove('safeguard-blur');
+    img.classList.add(blur);
+    chrome.runtime.sendMessage({ type: 'ANALYZE_IMAGE', payload: { url } }, response => {
+        const failure = chrome.runtime.lastError;
+        if (!img.isConnected || scanned.get(img) !== url || (img.currentSrc || img.src) !== url) return;
+        const label = response?.predictions?.[0]?.className;
+        if (failure || !label || ['Neutral', 'Drawing'].includes(label)) {
+            img.classList.remove(blur);
+            return;
         }
+        chrome.runtime.sendMessage({
+            type: 'LOG_THREAT',
+            payload: { domain: location.hostname, timestamp: Date.now(), category: label },
+        });
+        if (++flagged === 4) location.assign(chrome.runtime.getURL('src/blocked.html'));
     });
 }
 
-// Observer for new images
-const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-            if (node.nodeName === 'IMG') {
-                analyzeImage(node);
-            } else if (node.querySelectorAll) {
-                node.querySelectorAll('img').forEach(analyzeImage);
-            }
-        });
-    });
-});
-
-observer.observe(document.body, {
-    childList: true,
-    subtree: true
-});
-
-// Initial Scan
-document.querySelectorAll('img').forEach(analyzeImage);
+// Capture load events for lazy images and responsive source changes.
+document.addEventListener('load', event => scan(event.target), true);
+new MutationObserver(records => {
+    for (const record of records) {
+        for (const node of record.addedNodes) {
+            if (node instanceof HTMLImageElement) scan(node);
+            else node.querySelectorAll?.('img').forEach(scan);
+        }
+    }
+}).observe(document, { childList: true, subtree: true });
+document.querySelectorAll('img').forEach(scan);

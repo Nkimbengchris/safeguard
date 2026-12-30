@@ -1,100 +1,37 @@
-# 🛡️ SafeGuard AI
+# SafeGuard · Local image classification in Chrome
 
-> **Privacy-First, Edge-Native Sensitive Content Blocking.**
-> *Protecting digital innocence with zero-cost, on-device Artificial Intelligence.*
+**What happens when a page loads 20 images at once?** A shared image element can pair a model result with the wrong request. SafeGuard uses a separate image for every decode and queues inference through a single model instance.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Status](https://img.shields.io/badge/status-MVP-success.svg)
-![Stack](https://img.shields.io/badge/tech-TensorFlow.js%20%7C%20React%20%7C%20Vite-orange)
+[Queue](safeguard-extension/src/offscreen/queue.js) · [Tests](safeguard-extension/tests/queue.test.js) · [Browser permissions](safeguard-extension/manifest.json)
 
----
-
-## 📖 The Mission
-
-**SafeGuard AI** is a browser extension designed to detect and blur sensitive content (nudity) in real-time. Unlike traditional blockers that rely on blacklists or cloud APIs, SafeGuard AI runs **entirely on the user's device** (Edge AI).
-
-### Why This Matters?
-
-1. **Privacy:** No images ever leave the user's computer. Analysis happens locally.
-2. **Scalability:** Zero server costs. We leverage the user's hardware (CPU/GPU) for inference.
-3. **Speed:** Real-time interception using the `MutationObserver` API.
-
----
-
-## 🏗️ Architecture
-
-The project follows a **"Serverless Edge"** architecture:
-
-* **The Brain:** `TensorFlow.js` running a quantized `MobileNetV2` model.
-* **The Body:** Chrome Extension (Manifest V3) built with React & Vite.
-* **The Nervous System:** Offscreen Documents for non-blocking AI processing.
-* **The Memory:** Local Storage for private, on-device threat analytics.
-
-### Directory Structure
-
-```
-safeguard/
-├── safeguard-extension/    # The Core Application
-│   ├── src/background/     # Service Workers (Orchestration)
-│   ├── src/content/        # DOM Manipulation (The Shield)
-│   ├── src/offscreen/      # AI Inference Engine (The Brain)
-│   └── src/options/        # User Settings
-├── project_charter.md      # Strategic Vision
-└── implementation_plan.md  # Technical Roadmap
+```mermaid
+flowchart LR
+  A[Page images] --> B[Content script]
+  B --> C[Service worker]
+  C --> D[Offscreen queue]
+  D --> E[TensorFlow.js]
+  E --> B
+  B --> F[Local flag history]
 ```
 
----
+## Build and verify
 
-## 🚀 Getting Started
+Use Node 22 or 24 and run the following from the repository root.
 
-### Prerequisites
+```bash
+cd safeguard-extension
+npm ci
+node --test
+npm run build
+```
 
-* Node.js & npm
-* Google Chrome (Developer Mode)
+Load the generated `dist` folder as an unpacked extension in a dedicated Chrome test profile, version 116 or newer. Open a local test page with ordinary photos and illustrations. Check simultaneous loads, a broken image and a dynamically added image. Open the popup and use **Privacy & storage** to clear any flags. The automated tests use mock classifiers to exercise ordering, failed decodes, model retries and bounded queue behavior. They do not measure recognition accuracy.
 
-### Installation
+## Privacy and limits
 
-1. Clone the repository:
+- Inference runs in the browser. The offscreen document may request a second copy of the image from its source. The extension can access images on matching sites and processes their URLs in memory.
+- The local log retains up to 100 flags with domain, category and time. The popup count describes that retained history.
+- Eligible images may be visible before scanning. Images under 50 pixels in either dimension are skipped. CORS restrictions, queue overflow and decode errors can leave an image visible. A page redirects after four flags.
+- This is a prototype. Classification can miss images or flag harmless ones. It does not provide guaranteed filtering or parental controls.
 
-    ```bash
-    git clone https://github.com/Nkimbengchris/safeguard.git
-    ```
-
-2. Install dependencies:
-
-    ```bash
-    cd safeguard/safeguard-extension
-    npm install
-    ```
-
-3. Build the extension:
-
-    ```bash
-    npm run build
-    ```
-
-4. Load into Chrome:
-    * Go to `chrome://extensions`
-    * Enable **Developer Mode**
-    * Click **Load Unpacked** -> Select `safeguard-extension/dist`
-
----
-
-## 🔮 Future Roadmap
-
-- [ ] **Cloud Sync:** Optional encrypted sync for parental controls.
-* [ ] **Custom Models:** Support for violence/gore detection.
-* [ ] **Mobile App:** iOS Safari Extension port.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-*Built with ❤️ by Christian & The SafeGuard Team.*
+[MIT license](LICENSE) · [Original project charter](project_charter.md)

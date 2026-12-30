@@ -7,14 +7,17 @@
 [Queue](safeguard-extension/src/offscreen/queue.js) · [Tests](safeguard-extension/tests/queue.test.js) · [Browser permissions](safeguard-extension/manifest.json)
 
 ```mermaid
-flowchart LR
-  A[Page images] --> B[Content script]
-  B --> C[Service worker]
-  C --> D[Offscreen queue]
-  D --> E[TensorFlow.js]
-  E --> B
-  B --> F[Local flag history]
+flowchart TD
+  A["Content script blurs an eligible image"] --> B["Service worker forwards URL"]
+  B --> C["Offscreen queue runs TensorFlow.js"]
+  C --> D["Service worker returns result"]
+  D --> E{"Current image flagged?"}
+  E -->|Clean or error| F["Remove blur"]
+  E -->|Flagged| G["Keep blur and send LOG_THREAT"]
+  G --> H["Service worker stores the latest 100 flags"]
 ```
+
+The [content script](safeguard-extension/src/content/index.js) ignores stale responses when a page changes an image. The [service worker](safeguard-extension/src/background/index.js) relays results and serializes history updates. Only the domain, category and timestamp are saved.
 
 ## Build and verify
 
